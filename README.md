@@ -1,31 +1,88 @@
-## Liquid Queues
+# Verified Functional Data Structures: Priority Queues in LiquidHaskell
 
-This is a Thesis project for exploring Liquid Haskell, a program verifier for
-the programming language Haskell which allows specifying correctness properties by using refinement types.
+Master's thesis, RPTU Kaiserslautern-Landau, 2025.
+Examiners: Prof. Dr. Ralf Hinze and Michael Youssef, M.Sc.
 
-As an application, we verify different implementations of priority queues.
+📄 **[Read the thesis (PDF)](thesis/thesis.pdf)**
 
-This project consist of code in `[code](code/)` and the Thesis pdf in [thesis](thesis/thesis.pdf)
+This project verifies two purely functional priority queues, a **leftist heap**
+and a **binomial heap**, with [LiquidHaskell](https://ucsd-progsys.github.io/liquidhaskell/).
+LiquidHaskell adds refinement types to Haskell and checks them with an SMT
+solver, so correctness properties are proved when the code compiles, with no
+separate proof assistant and no rewritten model of the code.
 
+## What is verified
 
-## Table of Content
-- [Installation](#installation)
-- [References](#references)
-- [License](#license)
+Both heaps implement one interface
+([`PriorityQueue.Base`](code/src/PriorityQueue/Base.hs)): `empty`, `isEmpty`,
+`insert`, `merge`, `findMin` and `splitMin`.
 
-## Installation
-For reliable setup, both for compiling latex and running liquidhaskell project,
-is recommended to use `nix` with `flake`. However,
-you are free to install the depencies in your preferred way.
+**Leftist heap** ([`LeftistHeap.hs`](code/src/PriorityQueue/LeftistHeap.hs))
+- All operations are fully verified.
+- **Heap order:** every node is a lower bound of its subtrees.
+- **Leftist property and rank correctness.**
+- **No elements lost or invented:** the multiset (bag) of elements is preserved.
+  For example, `merge` returns exactly the union of its inputs, and `splitMin`
+  returns the true minimum plus a heap holding all the other elements.
+- Termination of `merge` is proved with an explicit metric.
 
-1. Install Nix [installation guide](https://nixos.org/download/#nix-install-linux)
-2. Enable flake option ([Flakes](https://nixos.wiki/wiki/Flakes))
-3. In either `code` or `thesis` direcotry run `nix develop`
+**Binomial heap** ([`BinomialHeap.hs`](code/src/PriorityQueue/BinomialHeap.hs))
+- Verified in three layers:
+  - perfect binary trees with left-ordering (`BinTree`)
+  - pennants with minimum roots (`Pennant`)
+  - rank-consistent bit-lists (`BinomialHeap`)
+- Verified bit-level arithmetic for insertion and merge (`bSum`, `bCarry`, `bAdd`).
+- Verified tree dismantling, heap reversal, and the full `splitMin` with its
+  supporting lemmas.
+
+Example of a specification from the leftist heap: `merge` keeps the heap order
+and the exact contents of both inputs.
+
+```haskell
+{-@ heapMerge :: h1 : LeftistHeap a
+              -> h2 : LeftistHeap a
+              -> { h : LeftistHeap a | HeapMergeMin h1 h2 h && BagUnion h1 h2 h }
+              / [size h1, size h2, 0]
+@-}
+```
+
+The proofs use reflection, measures, proof by logical evaluation (PLE) and
+termination metrics. Chapter 6 of the thesis covers the results, along with
+LiquidHaskell's strengths and limitations.
+
+## Repository layout
+
+| Path            | Contents                                            |
+| --------------- | --------------------------------------------------- |
+| `code/`         | Haskell library and tests (Stack / Cabal project)   |
+| `thesis/`       | LaTeX source and the compiled [thesis.pdf](thesis/thesis.pdf) |
+| `presentation/` | Slidev slides for the thesis defense                |
+
+## Running the verification
+
+LiquidHaskell runs as a GHC plugin, so **building the library is what checks
+the proofs**. A failed refinement shows up as a compile error.
+
+With [Nix](https://nixos.org/download/) and flakes enabled:
+
+```sh
+cd code
+nix develop      # provides GHC, Stack, Cabal and the Z3 SMT solver
+stack build      # compiles and verifies the library
+stack test       # runs the unit tests
+```
+
+Without Nix, install Stack and [Z3](https://github.com/Z3Prover/z3) yourself,
+then run the same `stack` commands. `stack.yaml` pins LiquidHaskell to a specific
+commit.
+
+To build the thesis PDF, run `nix develop` in `thesis/`.
 
 ## References
-- [LiquidHaskell Doc](https://ucsd-progsys.github.io/liquidhaskell/)
-- [LiquidHaskell Lectures](https://nikivazou.github.io/lh-course/Lecture_01_RefinementTypes.html)
+
+- [LiquidHaskell documentation](https://ucsd-progsys.github.io/liquidhaskell/)
+- [LiquidHaskell lectures by Niki Vazou](https://nikivazou.github.io/lh-course/Lecture_01_RefinementTypes.html)
 
 ## License
-MIT License
-see [LICENSE](LICENSE) file for details
+
+MIT. See [LICENSE](LICENSE).
