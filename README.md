@@ -3,7 +3,7 @@
 Master's thesis, RPTU Kaiserslautern-Landau, 2025.
 Examiners: Prof. Dr. Ralf Hinze and Michael Youssef, M.Sc.
 
-📄 **[Read the thesis (PDF)](thesis/thesis.pdf)**
+📄 **[Read the thesis (PDF)](thesis/thesis.pdf)** · 🎞️ **[Defense slides](https://m3hransh.github.io/thesis-presentation/)**
 
 This project verifies two purely functional priority queues, a **leftist heap**
 and a **binomial heap**, with [LiquidHaskell](https://ucsd-progsys.github.io/liquidhaskell/).
@@ -56,7 +56,7 @@ LiquidHaskell's strengths and limitations.
 | --------------- | --------------------------------------------------- |
 | `code/`         | Haskell library and tests (Stack / Cabal project)   |
 | `thesis/`       | LaTeX source and the compiled [thesis.pdf](thesis/thesis.pdf) |
-| `presentation/` | Slidev slides for the thesis defense                |
+| `presentation/` | Slidev slides for the thesis defense ([live](https://m3hransh.github.io/thesis-presentation/)) |
 
 ## Running the verification
 
